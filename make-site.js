@@ -2,7 +2,7 @@
 //   blog/index.html        the list of posts, newest first
 //   blog/<slug>/index.html one page per post
 //   blog/feed.xml          an RSS feed of the same
-//   404.html, 400.html     error pages (nginx serves them for a missing page or a broken request)
+//   404/400/500.html       error pages (nginx serves them for a missing page, a broken request, a server error)
 // The header and footer are taken from index.html, so these pages always match
 // the home page. Run: npm install (once), then node make-site.js
 //
@@ -184,30 +184,39 @@ errorPage({
   <p class="sub">The address might be mistyped, or the page moved or never existed.</p>`,
 });
 
-// 400: the request itself was broken (nginx sends this for malformed requests).
-// The quote is Flamingo's, transcribed from the clip (the part the user picked).
-errorPage({
-  code: 400, title: 'Bad request', face: 'mascot-400', faceAlt: 'Clottie looking angry', faceClass: 'shout',
-  // Two of Flamingo's lines from the same video; the page shows one at random
-  // (the first when scripts are off).
-  middle: `${[
-    { loud: 'BAD REQUEST', line: "Well, ha- What's a good request?", at: 44 },
-    { loud: 'NO!', line: 'Wrong answer I guess', at: 63 },
-  ].map((q, i) => `  <figure class="lost-quote"${i ? ' hidden' : ''}>
+// Flamingo quotes, all from the same video (at = seconds in). When a page has
+// more than one, it shows one at random (the first when scripts are off).
+function flamingo(quotes) {
+  return quotes.map((q, i) => `  <figure class="lost-quote"${i ? ' hidden' : ''}>
     <blockquote>
-      <p class="loud">${esc(q.loud)}</p>
-      <p>\u201c${esc(q.line)}\u201d</p>
+      <p class="loud">${esc(q.loud)}</p>${q.line ? `\n      <p>\u201c${esc(q.line)}\u201d</p>` : ''}
     </blockquote>
     <figcaption>- <a href="https://youtu.be/et-_yTR5Iw0?t=${q.at}">Flamingo</a></figcaption>
-  </figure>`).join('\n')}
+  </figure>`).join('\n') + (quotes.length > 1 ? `
   <script>
   (function () {
     var quotes = document.querySelectorAll('.lost-quote'), pick = Math.floor(Math.random() * quotes.length);
     quotes.forEach(function (q, i) { q.hidden = i !== pick; });
   })();
-  </script>
+  </script>` : '');
+}
+
+// 400: the request itself was broken (nginx sends this for malformed requests).
+errorPage({
+  code: 400, title: 'Bad request', face: 'mascot-400', faceAlt: 'Clottie looking angry', faceClass: 'shout',
+  middle: `${flamingo([
+    { loud: 'BAD REQUEST', line: "Well, ha- What's a good request?", at: 44 },
+    { loud: 'NO!', line: 'Wrong answer I guess', at: 63 },
+  ])}
   <p class="sub">Your browser sent something the server couldn't make sense of. Going back to the home page usually fixes it.</p>`,
 });
 
+// 500: something broke on the server's side.
+errorPage({
+  code: 500, title: 'Server error', face: 'mascot-500', faceAlt: 'Clottie straining with > < eyes', faceClass: 'shout',
+  middle: `${flamingo([{ loud: 'NO CAN DO BUCKAROO', at: 30 }])}
+  <p class="sub">Something broke on the server's side, not yours. Try again in a little while.</p>`,
+});
+
 const drafts = all.length - posts.length;
-console.log(`404.html, 400.html, blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);
+console.log(`404.html, 400.html, 500.html, blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);
