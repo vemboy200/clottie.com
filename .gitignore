@@ -1,4 +1,5 @@
 node_modules/
 .DS_Store
-# Built by make-blog.js from posts/
+# Built by make-site.js
 blog/
+404.html

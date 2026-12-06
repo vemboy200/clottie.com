@@ -1,9 +1,10 @@
-// Builds the blog from posts/*.md into blog/ (git-ignored):
-//   blog/index.html       the list of posts, newest first
+// Builds the generated parts of the site (all git-ignored):
+//   blog/index.html        the list of posts, newest first
 //   blog/<slug>/index.html one page per post
-//   blog/feed.xml         an RSS feed of the same
-// The header and footer are taken from index.html, so the blog always matches
-// the home page. Run: npm install (once), then node make-blog.js
+//   blog/feed.xml          an RSS feed of the same
+//   404.html               the "page not found" page (nginx serves it for any missing address)
+// The header and footer are taken from index.html, so these pages always match
+// the home page. Run: npm install (once), then node make-site.js
 //
 // A post is posts/YYYY-MM-DD-slug.md and starts with a few settings:
 //   ---
@@ -151,5 +152,25 @@ ${posts.slice(0, 20).map(p => `  <item>
 </rss>
 `);
 
+// 404: shown at whatever address was missing, maybe several folders deep, so
+// every link starts from the site root.
+fs.writeFileSync(path.join(ROOT, '404.html'), page({
+  up: '/', title: 'Page not found · Clottie', description: 'This page does not exist.',
+  canonical: `${SITE}/404.html`,
+  body: `<div class="lost">
+  <picture>
+    <source srcset="/img/mascot-404-dark.png" media="(prefers-color-scheme: dark)">
+    <img class="px lost-face" src="/img/mascot-404.png" alt="Clottie with x x eyes" width="256" height="256">
+  </picture>
+  <h1>404</h1>
+  <p class="lost-line">Clottie went looking for this page and didn't make it.</p>
+  <p class="sub">The address might be mistyped, or the page moved or never existed.</p>
+  <div class="cta">
+    <a class="btn primary big" href="/">Back to the home page</a>
+    <a class="btn big" href="/blog/">Read the blog</a>
+  </div>
+</div>`,
+}).replace('<main class="blog wrap">', '<main class="wrap">'));
+
 const drafts = all.length - posts.length;
-console.log(`blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);
+console.log(`404.html, blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);

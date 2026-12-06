@@ -1,7 +1,7 @@
 {
   "name": "clottie-site",
   "private": true,
-  "description": "Builds the blog pages from posts/. Run: npm install once, then node make-blog.js",
+  "description": "Builds the blog pages from posts/ and the 404 page. Run: npm install once, then node make-site.js",
   "devDependencies": {
     "marked": "18.3.0"
   }
