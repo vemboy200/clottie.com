@@ -21,5 +21,6 @@ The code and text of this site are licensed under the GNU Affero General Public 
 **Not covered by that licence:**
 
 - **Images in `img/`** (the Clottie mascot and logos, app icons and other artwork): all rights reserved. Please don't reuse them without asking.
+- **The uninspirational quote of the day**, which the home page loads from my GitHub profile README: all rights reserved, like the rest of that profile.
 - **The quote on the 400 page** belongs to Flamingo; it's quoted here with a link to the source video.
 - **Names and logos of other companies and products** mentioned on the site belong to their owners.
