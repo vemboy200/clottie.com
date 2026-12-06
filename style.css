@@ -149,4 +149,10 @@ footer p { margin: 0 0 6px; max-width: 640px; }
 .lost-line { font-size: 19px; font-weight: 700; margin: 0 0 6px; }
 .lost .sub { color: var(--dim); margin: 0 auto 28px; max-width: 520px; }
 @media (max-width: 520px) { .lost-face { width: 192px; height: 192px; margin-bottom: -18px; } }
-@media (prefers-reduced-motion: reduce) { .lost-face.fall, .lost-face.shout { animation: none; } }
+/* 429: Clottie nods off, slowly, over and over. */
+.lost-face.doze { transform-origin: 50% 66%; animation: lost-doze 3s ease-in-out infinite; }
+@keyframes lost-doze {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  50% { transform: rotate(6deg) translateY(6px); }
+}
+@media (prefers-reduced-motion: reduce) { .lost-face.fall, .lost-face.shout, .lost-face.doze { animation: none; } }

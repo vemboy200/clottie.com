@@ -2,7 +2,8 @@
 //   blog/index.html        the list of posts, newest first
 //   blog/<slug>/index.html one page per post
 //   blog/feed.xml          an RSS feed of the same
-//   404/400/500.html       error pages (nginx serves them for a missing page, a broken request, a server error)
+//   404/400/429/500.html   error pages (nginx serves them for a missing page, a broken request,
+//                          too many requests, a server error)
 // The header and footer are taken from index.html, so these pages always match
 // the home page. Run: npm install (once), then node make-site.js
 //
@@ -220,5 +221,12 @@ errorPage({
   <p class="sub">Something broke on the server's side, not yours. Try again in a little while.</p>`,
 });
 
+// 429: too many requests too quickly.
+errorPage({
+  code: 429, title: 'Too many requests', face: 'mascot-429', faceAlt: 'Clottie with sleepy - - eyes', faceClass: 'doze',
+  middle: `  <p class="lost-line">Clottie ran out of AI tokens.</p>
+  <p class="sub">That was a lot of requests in a short time. Wait a minute, then try again.</p>`,
+});
+
 const drafts = all.length - posts.length;
-console.log(`404.html, 400.html, 500.html, blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);
+console.log(`404/400/429/500.html, blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);

@@ -8,7 +8,7 @@ The home page is plain HTML and CSS. The blog and the error pages are built from
 
 ```sh
 npm install          # once, for the markdown library
-node make-site.js    # builds blog/ from posts/*.md, plus 404.html, 400.html and 500.html
+node make-site.js    # builds blog/ from posts/*.md, plus the error pages (404, 400, 429, 500)
 node make-frames.js  # only after changing the frame colours; rebuilds frames.css
 ```
 
