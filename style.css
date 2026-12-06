@@ -94,3 +94,30 @@ footer p { margin: 0 0 6px; max-width: 640px; }
   .apps { grid-template-columns: 1fr; }
   .app > img, .app > picture img { width: 48px; height: 48px; }
 }
+
+/* Blog (pages built by make-blog.js) */
+.blog { padding-top: 40px; padding-bottom: 64px; max-width: 760px; }
+.blog-title { font-size: 30px; letter-spacing: -0.01em; margin: 0 0 8px; }
+.blog .sub { color: var(--dim); margin: 0 0 28px; }
+.post-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.post-card { display: block; border-width: 12px; padding: 8px 12px 12px; text-decoration: none; }
+.post-card time, .post-date { color: var(--dim); font-size: 14px; }
+.post-card h2 { margin: 2px 0 4px; font-size: 20px; }
+.post-card p { margin: 0; color: var(--dim); font-size: 15px; }
+.crumb { margin: 0 0 20px; font-size: 15px; }
+.crumb a { color: var(--dim); text-decoration: none; }
+@media (hover: hover) { .crumb a:hover { color: var(--text); } }
+.post header { margin-bottom: 24px; }
+.post h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 6px; }
+.post-date { margin: 0; }
+.post { font-size: 17px; line-height: 1.65; }
+.post h2 { font-size: 24px; margin: 36px 0 10px; }
+.post h3 { font-size: 19px; margin: 28px 0 8px; }
+.post img { max-width: 100%; height: auto; }
+.post blockquote { margin: 20px 0; padding: 2px 16px; border-left: 4px solid var(--accent); color: var(--dim); }
+.post code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; background: var(--line); padding: 1px 5px; }
+.post pre { background: var(--card); border: 2px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+.post pre code { background: none; padding: 0; }
+.post table { border-collapse: collapse; display: block; overflow-x: auto; }
+.post th, .post td { border: 2px solid var(--line); padding: 6px 10px; text-align: left; }
+.post hr { border: 0; border-top: 2px solid var(--line); margin: 32px 0; }

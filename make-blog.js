@@ -1,0 +1,155 @@
+// Builds the blog from posts/*.md into blog/ (git-ignored):
+//   blog/index.html       the list of posts, newest first
+//   blog/<slug>/index.html one page per post
+//   blog/feed.xml         an RSS feed of the same
+// The header and footer are taken from index.html, so the blog always matches
+// the home page. Run: npm install (once), then node make-blog.js
+//
+// A post is posts/YYYY-MM-DD-slug.md and starts with a few settings:
+//   ---
+//   title: My post
+//   summary: One line for the list and the feed (optional)
+//   draft: true            (optional: left out of the site until removed)
+//   ---
+// The date and the address (/blog/slug/) come from the file name.
+// Pictures go in img/blog/ and are linked as /img/blog/name.png.
+const fs = require('fs'), path = require('path');
+const { Marked } = require('marked');
+
+const SITE = 'https://clottie.com';
+const ROOT = __dirname, POSTS = path.join(ROOT, 'posts'), OUT = path.join(ROOT, 'blog');
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const longDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+function readPost(file) {
+  const m = /^(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)\.md$/.exec(file);
+  if (!m) throw new Error(`${file}: name it YYYY-MM-DD-slug.md (lowercase letters, numbers and dashes)`);
+  const text = fs.readFileSync(path.join(POSTS, file), 'utf8').replace(/\r\n/g, '\n');
+  const fm = /^---\n([\s\S]*?)\n---\n?/.exec(text);
+  if (!fm) throw new Error(`${file}: start it with a --- block holding at least "title:"`);
+  const meta = {};
+  for (const line of fm[1].split('\n')) {
+    const kv = /^(\w+):\s*(.*)$/.exec(line.trim());
+    if (kv) meta[kv[1].toLowerCase()] = kv[2].replace(/^(["'])(.*)\1$/, '$2');
+  }
+  if (!meta.title) throw new Error(`${file}: "title:" is missing`);
+  return { file, date: m[1], slug: m[2], title: meta.title, summary: meta.summary || '',
+    draft: /^(true|yes)$/i.test(meta.draft || ''), body: text.slice(fm[0].length) };
+}
+
+// The home page's header and footer, with links pointed back at it.
+// Pages here sit one or two folders down, hence `up` ("../" or "../../").
+const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const part = tag => {
+  const m = new RegExp(`<${tag}[\\s>][\\s\\S]*?</${tag}>`).exec(home);
+  if (!m) throw new Error(`index.html has no <${tag}>`);
+  return m[0];
+};
+const relink = (html, up) => html
+  .replace(/(src|srcset)="(?!https?:|\/)/g, `$1="${up}`)
+  .replace(/href="(?!https?:|\/|mailto:)([^"]*)"/g, (all, to) => `href="${up}${to === '#' ? '' : to}"`);
+const styles = [...home.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"]+)">/g)].map(m => m[1]);
+
+function page({ up, title, description, canonical, body }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="${canonical}">
+<link rel="alternate" type="application/rss+xml" title="Clottie blog" href="${SITE}/blog/feed.xml">
+<link rel="icon" href="${up}img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+${styles.map(s => `<link rel="stylesheet" href="${up}${s}">`).join('\n')}
+</head>
+<body>
+
+${relink(part('header'), up)}
+
+<main class="blog wrap">
+${body}
+</main>
+
+${relink(part('footer'), up)}
+
+</body>
+</html>
+`;
+}
+
+const marked = new Marked({ gfm: true });
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+const all = fs.existsSync(POSTS) ? fs.readdirSync(POSTS).filter(f => f.endsWith('.md')).map(readPost) : [];
+const posts = all.filter(p => !p.draft).sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+const slugs = new Set();
+for (const p of posts) {
+  if (slugs.has(p.slug)) throw new Error(`Two posts are called "${p.slug}"; rename one`);
+  slugs.add(p.slug);
+}
+
+for (const p of posts) {
+  p.html = marked.parse(p.body);
+  const dir = path.join(OUT, p.slug);
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, 'index.html'), page({
+    up: '../../', title: `${p.title} · Clottie blog`, description: p.summary || p.title,
+    canonical: `${SITE}/blog/${p.slug}/`,
+    body: `<p class="crumb"><a href="../">← Blog</a></p>
+<article class="post">
+  <header>
+    <h1>${esc(p.title)}</h1>
+    <p class="post-date"><time datetime="${p.date}">${longDate(p.date)}</time></p>
+  </header>
+${p.html}
+</article>`,
+  }));
+}
+
+const list = posts.length
+  ? `<ul class="post-list">
+${posts.map(p => `  <li><a class="tile post-card" href="${p.slug}/">
+    <time datetime="${p.date}">${longDate(p.date)}</time>
+    <h2>${esc(p.title)}</h2>${p.summary ? `\n    <p>${esc(p.summary)}</p>` : ''}
+  </a></li>`).join('\n')}
+</ul>`
+  : '<p class="sub">Nothing here yet.</p>';
+fs.writeFileSync(path.join(OUT, 'index.html'), page({
+  up: '../', title: 'Blog · Clottie', description: 'Posts from Clottie: what got built, what broke, and what is next.',
+  canonical: `${SITE}/blog/`,
+  body: `<div class="eyebrow">Blog</div>
+<h1 class="blog-title">Posts</h1>
+<p class="sub">What got built, what broke, and what's next. <a href="feed.xml">RSS feed</a></p>
+${list}`,
+}));
+
+// RSS: relative links inside posts are made absolute so feed readers can follow them.
+const absolute = html => html.replace(/(href|src)="\/(?!\/)/g, `$1="${SITE}/`);
+fs.writeFileSync(path.join(OUT, 'feed.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Clottie blog</title>
+  <link>${SITE}/blog/</link>
+  <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Posts from Clottie: what got built, what broke, and what's next.</description>
+  <language>en</language>
+${posts.slice(0, 20).map(p => `  <item>
+    <title>${esc(p.title)}</title>
+    <link>${SITE}/blog/${p.slug}/</link>
+    <guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid>
+    <pubDate>${new Date(p.date + 'T12:00:00Z').toUTCString()}</pubDate>${p.summary ? `\n    <description>${esc(p.summary)}</description>` : ''}
+    <content:encoded><![CDATA[${absolute(p.html).replace(/]]>/g, ']]]]><![CDATA[>')}]]></content:encoded>
+  </item>`).join('\n')}
+</channel>
+</rss>
+`);
+
+const drafts = all.length - posts.length;
+console.log(`blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);

@@ -1,0 +1,8 @@
+{
+  "name": "clottie-site",
+  "private": true,
+  "description": "Builds the blog pages from posts/. Run: npm install once, then node make-blog.js",
+  "devDependencies": {
+    "marked": "18.3.0"
+  }
+}
