@@ -1,0 +1,23 @@
+# clottie.com
+#
+# Search engines: welcome.
+# AI agents and AI search fetching a page to answer someone's question: welcome.
+# Training AI models on this site's content: no.
+#
+User-agent: *
+# Content signals (https://contentsignals.org): search and answering a user's
+# question with this content are fine, training on it is not.
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# Crawlers that collect content to train AI models.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: Bytespider
+User-agent: cohere-training-data-crawler
+Disallow: /
