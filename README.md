@@ -14,7 +14,7 @@ node make-frames.js  # only after changing the frame colours; rebuilds frames.cs
 
 To write a post, add `posts/YYYY-MM-DD-slug.md` starting with a `---` block that has a `title:` (optional: `summary:`, `draft: true`). See the top of `make-site.js` for details.
 
-## Licence
+## License
 
 The code and text of this site are licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later); see [LICENSE](LICENSE).
 
