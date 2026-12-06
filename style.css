@@ -53,7 +53,8 @@ section .sub + .sub { margin-top: -16px; }
 
 .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
 .app { display: flex; gap: 16px; align-items: flex-start; border-width: 12px; padding: 10px 12px 14px; text-decoration: none; }
-.app > img { width: 64px; height: 64px; flex: none; }
+.app > img, .app > picture img { display: block; width: 64px; height: 64px; flex: none; }
+.app > picture { flex: none; }
 .app h3 { margin: 0 0 6px; font-size: 20px; }
 .app p { margin: 0 0 12px; color: var(--dim); font-size: 15px; }
 .app.soon p { margin: 0; }
@@ -91,5 +92,5 @@ footer p { margin: 0 0 6px; max-width: 640px; }
   .hero { padding-top: 40px; }
   .hero .logo img { width: 128px; height: 128px; }
   .apps { grid-template-columns: 1fr; }
-  .app > img { width: 48px; height: 48px; }
+  .app > img, .app > picture img { width: 48px; height: 48px; }
 }
