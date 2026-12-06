@@ -17,7 +17,12 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img class="px" src="img/mascot.png" alt="" width="32" height="32"><span>Clottie</span></a>
+    <a class="brand" href="#">
+      <picture>
+        <source srcset="img/logo-dark.png" media="(prefers-color-scheme: dark)">
+        <img class="px" src="img/logo.png" alt="Clottie" width="128" height="64">
+      </picture>
+    </a>
     <nav class="links">
       <a href="#apps">Apps</a>
       <a href="#about">About</a>
@@ -33,7 +38,7 @@
       <source srcset="img/clottie-dark.png" media="(prefers-color-scheme: dark)">
       <img class="px" src="img/clottie.png" alt="Clottie" width="160" height="160">
     </picture>
-    <h1>Small apps,<br><em>made for real use.</em></h1>
+    <h1>Vibing apps for problems <em>seemingly no one asked to solve.</em></h1>
     <p class="lede">Clottie is the name I put on my side-project apps. Each one started as a real problem someone had, and gets tested on the real thing before it ships.</p>
     <div class="cta">
       <a class="btn primary big" href="#apps">See the apps</a>
@@ -69,7 +74,8 @@
     <div class="wrap">
       <div class="eyebrow">About</div>
       <h2>What Clottie is (and isn't)</h2>
-      <p class="sub">It's not a company. Clottie is one person, vemboy20, making apps after school, named after the cyan blob up top.</p>
+      <p class="sub">It's not a company. For now Clottie is one person, vemboy20, making apps after school, named after the cyan blob up top. I'd love for that to change: if one of the apps is useful to you and you want to help build it, <a href="https://github.com/vemboy200">come say hi on GitHub</a>.</p>
+      <p class="sub">I juggle it with my Home Assistant work: fixing and adding to the integrations for the smart-home gear in my house. Their docs may end up here too.</p>
       <ul class="points">
         <li class="tile"><b>Your data stays yours</b><span>No analytics, no ads, no accounts for the sake of accounts. If an app doesn't need to send something somewhere, it doesn't.</span></li>
         <li class="tile"><b>Made with AI, tested for real</b><span>The code is written with Claude (AI). I say so up front, and every app gets used on real accounts and devices before anyone else gets it.</span></li>
@@ -77,14 +83,61 @@
       </ul>
     </div>
   </section>
+
+  <!-- Filled in by the script below from the quote on my GitHub profile README
+       (vemboy200/vemboy200), which a workflow there changes every midnight
+       Pacific. Stays hidden if GitHub can't be reached. -->
+  <section id="quote" class="quote" hidden>
+    <div class="wrap">
+      <div class="eyebrow">Uninspirational quote of the day</div>
+      <figure class="tile quote-card">
+        <blockquote id="quote-text"></blockquote>
+        <figcaption>- <img src="https://avatars.githubusercontent.com/u/241384275?s=64" alt="" width="28" height="28"> vemboy20(0)</figcaption>
+      </figure>
+      <p class="quote-from">A new one every midnight (Pacific), same as on <a href="https://github.com/vemboy200">my GitHub profile</a>.</p>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><b>Clottie</b> is a personal project, not a business. Each app has its own licence; see its page.</p>
+    <div>
+      <p><b>Clottie</b> is a personal project, not a business. Each app has its own licence; see its page.</p>
+      <p>Not affiliated with or endorsed by any company or product named on this site. Their names and logos belong to their owners.</p>
+    </div>
     <p><a href="https://github.com/vemboy200/clottie.com">This site on GitHub</a></p>
   </div>
 </footer>
+
+<script>
+// The quote of the day: GitHub renders the profile README to HTML (cleaned up
+// by GitHub, so no scripts), and the quote is what sits between the two lines
+// under the "Uninspirational quote of the day" heading.
+(async function () {
+  try {
+    const res = await fetch('https://api.github.com/repos/vemboy200/vemboy200/readme', {
+      headers: { Accept: 'application/vnd.github.html+json' },
+    });
+    if (!res.ok) return;
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const heading = [...doc.querySelectorAll('h1, h2, h3, h4')]
+      .find(h => /uninspirational quote/i.test(h.textContent));
+    if (!heading) return;
+    // GitHub wraps headings in a div, so start from the wrapper when there is one.
+    let el = (heading.parentElement.classList.contains('markdown-heading') ? heading.parentElement : heading).nextElementSibling;
+    while (el && el.tagName !== 'HR') el = el.nextElementSibling;
+    const out = document.getElementById('quote-text');
+    for (el = el && el.nextElementSibling; el && el.tagName !== 'HR'; el = el.nextElementSibling) {
+      out.appendChild(document.importNode(el, true));
+    }
+    const hasText = !!out.textContent.trim();
+    if (!hasText && !out.querySelector('img')) return;
+    // Quote marks go around words, not around a quote that's only a picture.
+    out.classList.toggle('has-text', hasText);
+    document.getElementById('quote').hidden = false;
+  } catch (e) { /* GitHub unreachable or rate-limited: leave the section hidden */ }
+})();
+</script>
 
 </body>
 </html>
