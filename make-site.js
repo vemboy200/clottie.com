@@ -188,13 +188,24 @@ errorPage({
 // The quote is Flamingo's, transcribed from the clip (the part the user picked).
 errorPage({
   code: 400, title: 'Bad request', face: 'mascot-400', faceAlt: 'Clottie looking angry', faceClass: 'shout',
-  middle: `  <figure class="lost-quote">
+  // Two of Flamingo's lines from the same video; the page shows one at random
+  // (the first when scripts are off).
+  middle: `${[
+    { loud: 'BAD REQUEST', line: "Well, ha- What's a good request?", at: 44 },
+    { loud: 'NO!', line: 'Wrong answer I guess', at: 63 },
+  ].map((q, i) => `  <figure class="lost-quote"${i ? ' hidden' : ''}>
     <blockquote>
-      <p class="loud">BAD REQUEST</p>
-      <p>“Well, ha- What's a good request?”</p>
+      <p class="loud">${esc(q.loud)}</p>
+      <p>\u201c${esc(q.line)}\u201d</p>
     </blockquote>
-    <figcaption>- <a href="https://youtu.be/et-_yTR5Iw0?t=44">Flamingo</a></figcaption>
-  </figure>
+    <figcaption>- <a href="https://youtu.be/et-_yTR5Iw0?t=${q.at}">Flamingo</a></figcaption>
+  </figure>`).join('\n')}
+  <script>
+  (function () {
+    var quotes = document.querySelectorAll('.lost-quote'), pick = Math.floor(Math.random() * quotes.length);
+    quotes.forEach(function (q, i) { q.hidden = i !== pick; });
+  })();
+  </script>
   <p class="sub">Your browser sent something the server couldn't make sense of. Going back to the home page usually fixes it.</p>`,
 });
 
