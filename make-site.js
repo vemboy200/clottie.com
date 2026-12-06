@@ -224,7 +224,12 @@ errorPage({
 // 429: too many requests too quickly.
 errorPage({
   code: 429, title: 'Too many requests', face: 'mascot-429', faceAlt: 'Clottie with sleepy - - eyes', faceClass: 'doze',
-  middle: `  <p class="lost-line">Clottie ran out of AI tokens.</p>
+  middle: `${[
+    'Clottie ran out of AI tokens.',
+    "Cloudflare doesn't give unlimited for free.",
+    "Clottie isn't getting paid enough for your requests.",
+    "Can't work, too busy with homework rn.",
+  ].map((line, i) => `  <p class="lost-line" data-pick${i ? ' hidden' : ''}>${esc(line)}</p>`).join('\n')}
   <p class="sub">That was a lot of requests in a short time. Wait a minute, then try again.</p>`,
 });
 
