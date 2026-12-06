@@ -169,7 +169,14 @@ function errorPage({ code, title, face, faceAlt, faceClass, middle }) {
     <img class="px lost-face ${faceClass}" src="${asset(`img/${face}.png`)}" alt="${esc(faceAlt)}" width="256" height="256">
   </picture>
   <h1>${code}</h1>
-${middle}
+${middle}${middle.includes('data-pick') ? `
+  <script>
+  // Show one of the data-pick items at random (the first when scripts are off).
+  (function () {
+    var items = document.querySelectorAll('[data-pick]'), pick = Math.floor(Math.random() * items.length);
+    items.forEach(function (el, i) { el.hidden = i !== pick; });
+  })();
+  </script>` : ''}
   <div class="cta">
     <a class="btn primary big" href="/">Back to the home page</a>
     <a class="btn big" href="/blog/">Read the blog</a>
@@ -180,25 +187,20 @@ ${middle}
 
 errorPage({
   code: 404, title: 'Page not found', face: 'mascot-404', faceAlt: 'Clottie with x x eyes', faceClass: 'fall',
-  middle: `  <p class="lost-line">Clottie went looking for this page and didn't make it.</p>
+  middle: `  <p class="lost-line" data-pick>Clottie went looking for this page and didn't make it.</p>
+  <p class="lost-line" data-pick hidden>Clottie tried finding handcrafted code but only found AI slop.</p>
   <p class="sub">The address might be mistyped, or the page moved or never existed.</p>`,
 });
 
 // Flamingo quotes, all from the same video (at = seconds in). When a page has
-// more than one, it shows one at random (the first when scripts are off).
+// more than one, errorPage's picker shows one at random.
 function flamingo(quotes) {
-  return quotes.map((q, i) => `  <figure class="lost-quote"${i ? ' hidden' : ''}>
+  return quotes.map((q, i) => `  <figure class="lost-quote"${quotes.length > 1 ? ` data-pick${i ? ' hidden' : ''}` : ''}>
     <blockquote>
       <p class="loud">${esc(q.loud)}</p>${q.line ? `\n      <p>\u201c${esc(q.line)}\u201d</p>` : ''}
     </blockquote>
     <figcaption>- <a href="https://youtu.be/et-_yTR5Iw0?t=${q.at}">Flamingo</a></figcaption>
-  </figure>`).join('\n') + (quotes.length > 1 ? `
-  <script>
-  (function () {
-    var quotes = document.querySelectorAll('.lost-quote'), pick = Math.floor(Math.random() * quotes.length);
-    quotes.forEach(function (q, i) { q.hidden = i !== pick; });
-  })();
-  </script>` : '');
+  </figure>`).join('\n');
 }
 
 // 400: the request itself was broken (nginx sends this for malformed requests).
