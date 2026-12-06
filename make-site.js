@@ -2,7 +2,7 @@
 //   blog/index.html        the list of posts, newest first
 //   blog/<slug>/index.html one page per post
 //   blog/feed.xml          an RSS feed of the same
-//   404.html               the "page not found" page (nginx serves it for any missing address)
+//   404.html, 400.html     error pages (nginx serves them for a missing page or a broken request)
 // The header and footer are taken from index.html, so these pages always match
 // the home page. Run: npm install (once), then node make-site.js
 //
@@ -157,25 +157,46 @@ ${posts.slice(0, 20).map(p => `  <item>
 </rss>
 `);
 
-// 404: shown at whatever address was missing, maybe several folders deep, so
-// every link starts from the site root.
-fs.writeFileSync(path.join(ROOT, '404.html'), page({
-  up: '/', title: 'Page not found · Clottie', description: 'This page does not exist.',
-  canonical: `${SITE}/404.html`,
-  body: `<div class="lost">
+// Error pages: nginx serves them at whatever address went wrong, maybe several
+// folders deep, so every link starts from the site root.
+function errorPage({ code, title, face, faceAlt, faceClass, middle }) {
+  fs.writeFileSync(path.join(ROOT, `${code}.html`), page({
+    up: '/', title: `${title} · Clottie`, description: title,
+    canonical: `${SITE}/${code}.html`,
+    body: `<div class="lost">
   <picture>
-    <source srcset="${asset('img/mascot-404-dark.png')}" media="(prefers-color-scheme: dark)">
-    <img class="px lost-face" src="${asset('img/mascot-404.png')}" alt="Clottie with x x eyes" width="256" height="256">
+    <source srcset="${asset(`img/${face}-dark.png`)}" media="(prefers-color-scheme: dark)">
+    <img class="px lost-face ${faceClass}" src="${asset(`img/${face}.png`)}" alt="${esc(faceAlt)}" width="256" height="256">
   </picture>
-  <h1>404</h1>
-  <p class="lost-line">Clottie went looking for this page and didn't make it.</p>
-  <p class="sub">The address might be mistyped, or the page moved or never existed.</p>
+  <h1>${code}</h1>
+${middle}
   <div class="cta">
     <a class="btn primary big" href="/">Back to the home page</a>
     <a class="btn big" href="/blog/">Read the blog</a>
   </div>
 </div>`,
-}).replace('<main class="blog wrap">', '<main class="wrap">'));
+  }).replace('<main class="blog wrap">', '<main class="wrap">'));
+}
+
+errorPage({
+  code: 404, title: 'Page not found', face: 'mascot-404', faceAlt: 'Clottie with x x eyes', faceClass: 'fall',
+  middle: `  <p class="lost-line">Clottie went looking for this page and didn't make it.</p>
+  <p class="sub">The address might be mistyped, or the page moved or never existed.</p>`,
+});
+
+// 400: the request itself was broken (nginx sends this for malformed requests).
+// The quote is Flamingo's, transcribed from the clip (the part the user picked).
+errorPage({
+  code: 400, title: 'Bad request', face: 'mascot-400', faceAlt: 'Clottie looking angry', faceClass: 'shout',
+  middle: `  <figure class="lost-quote">
+    <blockquote>
+      <p class="loud">BAD REQUEST</p>
+      <p>“Well, ha- What's a good request?”</p>
+    </blockquote>
+    <figcaption>- <a href="https://youtu.be/et-_yTR5Iw0?t=44">Flamingo</a></figcaption>
+  </figure>
+  <p class="sub">Your browser sent something the server couldn't make sense of. Going back to the home page usually fixes it.</p>`,
+});
 
 const drafts = all.length - posts.length;
-console.log(`404.html, blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);
+console.log(`404.html, 400.html, blog: ${posts.length} post${posts.length === 1 ? '' : 's'}${drafts ? `, ${drafts} draft${drafts === 1 ? '' : 's'} left out` : ''}`);
