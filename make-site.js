@@ -84,6 +84,11 @@ ${relink(part('footer'), up)}
 `;
 }
 
+// Pictures are kept by browsers for a day (the NAS's nginx config), so a
+// changed picture gets a new address: ?v= plus the start of its content hash.
+const crypto = require('crypto');
+const asset = rel => `/${rel}?v=${crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex').slice(0, 8)}`;
+
 const marked = new Marked({ gfm: true });
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -159,8 +164,8 @@ fs.writeFileSync(path.join(ROOT, '404.html'), page({
   canonical: `${SITE}/404.html`,
   body: `<div class="lost">
   <picture>
-    <source srcset="/img/mascot-404-dark.png" media="(prefers-color-scheme: dark)">
-    <img class="px lost-face" src="/img/mascot-404.png" alt="Clottie with x x eyes" width="256" height="256">
+    <source srcset="${asset('img/mascot-404-dark.png')}" media="(prefers-color-scheme: dark)">
+    <img class="px lost-face" src="${asset('img/mascot-404.png')}" alt="Clottie with x x eyes" width="256" height="256">
   </picture>
   <h1>404</h1>
   <p class="lost-line">Clottie went looking for this page and didn't make it.</p>
