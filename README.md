@@ -18,7 +18,7 @@ To write a post, add `posts/YYYY-MM-DD-slug.md` starting with a `---` block that
 
 The code and text of this site are licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later); see [LICENSE](LICENSE).
 
-**Not covered by that licence:**
+**Not covered by that license:**
 
 - **Images in `img/`** (the Clottie mascot and logos, app icons and other artwork): all rights reserved. Please don't reuse them without asking, with one exception below.
   - **Referring to Clottie or its apps is fine.** You can use the Clottie logo or an app's icon to point to Clottie or that app, for example in an article, a review, a list of tools or a link to the site. Keep it unchanged, and don't use it in a way that suggests Clottie made, sponsors or endorses something it didn't, or that it's your own brand.
