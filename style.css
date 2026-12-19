@@ -68,7 +68,7 @@ section .sub + .sub { margin-top: -16px; }
 
 .quote { padding-top: 8px; }
 .quote-card { margin: 0; border-width: 12px; padding: 14px 18px; }
-.quote blockquote { margin: 0; font-size: 18px; }
+.quote blockquote { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
 .quote blockquote.has-text > :first-child::before { content: "\201C"; }
 .quote blockquote.has-text > :last-child::after { content: "\201D"; }
 .quote-card figcaption { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; color: var(--dim); font-size: 15px; font-weight: 700; }
