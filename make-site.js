@@ -53,7 +53,7 @@ const relink = (html, up) => html
   .replace(/href="(?!https?:|\/|mailto:)([^"]*)"/g, (all, to) => `href="${up}${to === '#' ? '' : to}"`);
 const styles = [...home.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"]+)">/g)].map(m => m[1]);
 
-function page({ up, title, description, canonical, body }) {
+function page({ up, title, description, canonical, body, analytics = true }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -79,11 +79,16 @@ ${body}
 </main>
 
 ${relink(part('footer'), up)}
-
+${analytics ? ANALYTICS : ''}
 </body>
 </html>
 `;
 }
+
+const ANALYTICS = `<!-- Cloudflare Web Analytics: counts page views without cookies. Added by hand
+     (auto-install is off) so it only runs on clottie.com, not the other subdomains. -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9f7ba8dd83614777824b70a85df74784"}'></script>
+`;
 
 // Pictures are kept by browsers for a day (the NAS's nginx config), so a
 // changed picture gets a new address: ?v= plus the start of its content hash.
@@ -162,7 +167,7 @@ ${posts.slice(0, 20).map(p => `  <item>
 // folders deep, so every link starts from the site root.
 function errorPage({ code, title, face, faceAlt, faceClass, middle }) {
   fs.writeFileSync(path.join(ROOT, `${code}.html`), page({
-    up: '/', title: `${title} · Clottie`, description: title,
+    up: '/', title: `${title} · Clottie`, description: title, analytics: false,
     canonical: `${SITE}/${code}.html`,
     body: `<div class="lost">
   <picture>
