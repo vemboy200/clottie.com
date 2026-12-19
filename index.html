@@ -137,13 +137,54 @@
     for (el = el && el.nextElementSibling; el && el.tagName !== 'HR'; el = el.nextElementSibling) {
       out.appendChild(document.importNode(el, true));
     }
+    embedYouTube(out);
     const hasText = !!out.textContent.trim();
-    if (!hasText && !out.querySelector('img')) return;
+    if (!hasText && !out.querySelector('img, .yt')) return;
     // Quote marks go around words, not around a quote that's only a picture.
     out.classList.toggle('has-text', hasText);
     document.getElementById('quote').hidden = false;
   } catch (e) { /* GitHub unreachable or rate-limited: leave the section hidden */ }
 })();
+
+// A YouTube link in the quote becomes a player. A link on a line of its own
+// is swapped for the player; a link inside a sentence stays, with the player
+// added under that paragraph.
+function youTubeId(href) {
+  let u;
+  try { u = new URL(href); } catch (e) { return null; }
+  const host = u.hostname.replace(/^(www\.|m\.|music\.)/, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.slice(1);
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    id = u.pathname === '/watch' ? u.searchParams.get('v')
+      : (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1];
+  }
+  if (!id || !/^[\w-]{11}$/.test(id)) return null;
+  const t = u.searchParams.get('t') || u.searchParams.get('start') || '';
+  const m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  const start = m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+  return { id, start };
+}
+function embedYouTube(root) {
+  for (const a of [...root.querySelectorAll('a[href]')]) {
+    const v = youTubeId(a.href);
+    if (!v) continue;
+    const box = document.createElement('div');
+    box.className = 'yt';
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${v.id}${v.start ? `?start=${v.start}` : ''}`;
+    frame.title = 'YouTube video';
+    frame.loading = 'lazy';
+    frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    // YouTube refuses to play embeds that send no referrer.
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.appendChild(frame);
+    const block = a.closest('p, li') || a;
+    if (block !== a && block.textContent.trim() === a.textContent.trim()) block.replaceWith(box);
+    else block.after(box);
+  }
+}
 </script>
 
 </body>
